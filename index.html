@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Pembelajaran Interaktif PJOK Kelas 9 - Kasti</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk Musik Latar & Efek Suara -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hero-pattern {
+            background-color: #ecfdf5;
+            background-image: radial-gradient(#10b981 0.75px, transparent 0.75px), radial-gradient(#3b82f6 0.75px, #ecfdf5 0.75px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; }
+        }
+        /* Animasi simulasi bola */
+        @keyframes throwBall {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(180px, -60px) scale(1.2); }
+            100% { transform: translate(320px, 0) scale(1); }
+        }
+        .animate-ball {
+            animation: throwBall 1.8s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- ==================== MODAL NOTIFIKASI KUSTOM (Pengganti alert) ==================== -->
+    <div id="customModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 fade-in border border-slate-100">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="modalIconContainer" class="w-10 h-10 rounded-full flex items-center justify-center bg-emerald-100 text-emerald-600">
+                    <i data-lucide="info" class="w-5 h-5"></i>
+                </div>
+                <h3 id="modalTitle" class="text-lg font-bold text-slate-800">Pemberitahuan</h3>
+            </div>
+            <p id="modalMessage" class="text-slate-600 text-sm leading-relaxed mb-6"></p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition shadow-sm">
+                    Mengerti
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== NAVBAR UTAMA ==================== -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo & Judul -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('beranda')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-blue-600 flex items-center justify-center text-white shadow-md">
+                        <i data-lucide="trophy" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-sm sm:text-base text-slate-800 leading-tight">PJOK KELAS IX • KASTI</h1>
+                        <p class="text-[11px] font-medium text-emerald-600">Guru: WIRDA PURNAMA, S.Pd.</p>
+                    </div>
+                </div>
+
+                <!-- Navigasi Desktop -->
+                <nav class="hidden lg:flex items-center gap-1">
+                    <button onclick="navigateTo('beranda')" data-nav="beranda" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold transition">Beranda</button>
+                    <button onclick="navigateTo('tujuan')" data-nav="tujuan" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold transition">Tujuan</button>
+                    <button onclick="navigateTo('materi')" data-nav="materi" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold transition">Materi</button>
+                    <button onclick="navigateTo('video')" data-nav="video" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold transition">Video</button>
+                    <button onclick="navigateTo('kuis')" data-nav="kuis" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold transition">Kuis (20 Soal)</button>
+                    <button onclick="navigateTo('guru')" data-nav="guru" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 text-blue-700 hover:bg-blue-50">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i> Guru
+                    </button>
+                </nav>
+
+                <!-- Kontrol Musik & Mobile Menu -->
+                <div class="flex items-center gap-2">
+                    <button id="musicToggle" onclick="toggleMusic()" title="Aktifkan/Matikan Musik Latar" class="p-2.5 rounded-xl bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 transition">
+                        <i id="musicIcon" data-lucide="volume-x" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigasi Mobile Dropdown -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-slate-100 px-4 py-3 space-y-1 shadow-lg">
+            <button onclick="navigateTo('beranda'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">Beranda</button>
+            <button onclick="navigateTo('tujuan'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">Tujuan Pembelajaran</button>
+            <button onclick="navigateTo('materi'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">Materi Pembelajaran</button>
+            <button onclick="navigateTo('video'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">Video Pembelajaran</button>
+            <button onclick="navigateTo('kuis'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">Kuis Interaktif (20 Soal)</button>
+            <button onclick="navigateTo('guru'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-blue-700 hover:bg-blue-50 flex items-center gap-2">
+                <i data-lucide="lock" class="w-4 h-4"></i> Halaman Guru
+            </button>
+        </div>
+
+        <!-- Indikator Progres Belajar Global -->
+        <div class="bg-slate-100 h-1.5 w-full overflow-hidden">
+            <div id="learningProgressBar" class="bg-gradient-to-r from-emerald-500 to-blue-600 h-full transition-all duration-500" style="width: 15%"></div>
+        </div>
+    </header>
+
+    <!-- ==================== KONTEN UTAMA ==================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- 1. HALAMAN BERANDA -->
+        <section id="page-beranda" class="page-section fade-in">
+            <div class="hero-pattern rounded-3xl p-6 sm:p-10 lg:p-14 border border-emerald-100 shadow-sm overflow-hidden relative">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-bold shadow-sm">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            Digital Learning • Kelas IX SMP
+                        </div>
+                        <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-900 leading-tight tracking-tight">
+                            MEDIA PEMBELAJARAN INTERAKTIF <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-blue-600">PJOK</span>
+                        </h2>
+                        <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-4 sm:p-5 border border-white shadow-sm inline-block">
+                            <p class="text-sm font-medium text-slate-500">Materi Pokok:</p>
+                            <p class="text-lg sm:text-xl font-bold text-slate-800">PERMAINAN BOLA KECIL (KASTI)</p>
+                            <div class="mt-2 pt-2 border-t border-slate-200 flex items-center gap-2 text-sm text-emerald-700 font-semibold">
+                                <i data-lucide="user-check" class="w-4 h-4"></i>
+                                Guru Pengampu: WIRDA PURNAMA, S.Pd.
+                            </div>
+                        </div>
+                        <p class="text-slate-600 text-sm sm:text-base max-w-xl leading-relaxed">
+                            Pelajari sejarah, teknik dasar, peraturan lapangan, hingga sikap sportivitas dalam permainan kasti secara interaktif. Dilengkapi video pembelajaran, simulasi lapangan, dan evaluasi otomatis terhubung ke Google Spreadsheet.
+                        </p>
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button onclick="navigateTo('materi')" class="px-7 py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold rounded-2xl shadow-lg shadow-emerald-600/25 transition transform hover:-translate-y-0.5 flex items-center gap-2">
+                                <i data-lucide="play-circle" class="w-5 h-5"></i> MULAI BELAJAR
+                            </button>
+                            <button onclick="navigateTo('kuis')" class="px-7 py-3.5 bg-white hover:bg-blue-50 text-blue-700 border-2 border-blue-200 font-bold rounded-2xl transition flex items-center gap-2 shadow-sm">
+                                <i data-lucide="clipboard-check" class="w-5 h-5"></i> Kerjakan Kuis
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ilustrasi SVG Kasti Interaktif -->
+                    <div class="lg:col-span-5 flex justify-center">
+                        <div class="w-full max-w-md bg-white/90 rounded-3xl p-6 shadow-xl border border-emerald-100">
+                            <svg viewBox="0 0 400 280" class="w-full h-auto rounded-2xl bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-400">
+                                <!-- Lapangan Hijau -->
+                                <rect x="0" y="150" width="400" height="130" fill="#10b981"/>
+                                <path d="M 30 250 L 370 250 L 310 155 L 90 155 Z" fill="#059669" opacity="0.45"/>
+                                <!-- Garis Batas Putih -->
+                                <path d="M 30 250 L 370 250 L 310 155 L 90 155 Z" fill="none" stroke="white" stroke-width="3" stroke-dasharray="6,4"/>
+                                <!-- Tiang Hinggap -->
+                                <rect x="115" y="160" width="6" height="45" fill="#f59e0b" rx="2"/>
+                                <polygon points="121,160 148,170 121,180" fill="#ef4444"/>
+                                <rect x="275" y="160" width="6" height="45" fill="#f59e0b" rx="2"/>
+                                <polygon points="281,160 308,170 281,180" fill="#3b82f6"/>
+                                <!-- Pemukul Kayu Kasti -->
+                                <g transform="translate(80, 175) rotate(-30)">
+                                    <rect x="0" y="0" width="12" height="75" rx="6" fill="#92400e"/>
+                                    <rect x="1" y="5" width="10" height="18" rx="4" fill="#d97706"/>
+                                </g>
+                                <!-- Bola Kasti Melambung -->
+                                <g class="animate-ball">
+                                    <circle cx="95" cy="180" r="10" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+                                    <path d="M 88 176 Q 95 180 88 184" fill="none" stroke="white" stroke-width="1.5"/>
+                                    <path d="M 102 176 Q 95 180 102 184" fill="none" stroke="white" stroke-width="1.5"/>
+                                </g>
+                                <!-- Matahari -->
+                                <circle cx="330" cy="55" r="28" fill="#fde047"/>
+                                <text x="200" y="38" text-anchor="middle" fill="#065f46" font-weight="800" font-size="14" font-family="Inter, sans-serif">PERMAINAN BOLA KECIL: KASTI</text>
+                            </svg>
+                            <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+                                <div class="bg-emerald-50 p-2.5 rounded-xl">
+                                    <p class="text-lg font-extrabold text-emerald-700">2</p>
+                                    <p class="text-[11px] font-semibold text-slate-600">Bab Materi</p>
+                                </div>
+                                <div class="bg-blue-50 p-2.5 rounded-xl">
+                                    <p class="text-lg font-extrabold text-blue-700">4</p>
+                                    <p class="text-[11px] font-semibold text-slate-600">Video Edukasi</p>
+                                </div>
+                                <div class="bg-amber-50 p-2.5 rounded-xl">
+                                    <p class="text-lg font-extrabold text-amber-700">20</p>
+                                    <p class="text-[11px] font-semibold text-slate-600">Soal Kuis</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menu Kartu Cepat -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+                <button onclick="navigateTo('tujuan')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-emerald-400 hover:shadow-md transition group">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                        <i data-lucide="target" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800">Tujuan Belajar</h3>
+                    <p class="text-xs text-slate-500 mt-1">Capaian kompetensi siswa kelas IX.</p>
+                </button>
+                <button onclick="navigateTo('materi')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-blue-400 hover:shadow-md transition group">
+                    <div class="w-11 h-11 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                        <i data-lucide="book-open" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800">Materi Lengkap</h3>
+                    <p class="text-xs text-slate-500 mt-1">Sejarah, teknik dasar & peraturan.</p>
+                </button>
+                <button onclick="navigateTo('video')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-rose-400 hover:shadow-md transition group">
+                    <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                        <i data-lucide="video" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800">Video Praktik</h3>
+                    <p class="text-xs text-slate-500 mt-1">Panduan visual gerakan kasti.</p>
+                </button>
+                <button onclick="navigateTo('kuis')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-amber-400 hover:shadow-md transition group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                        <i data-lucide="award" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800">Kuis & Sertifikat</h3>
+                    <p class="text-xs text-slate-500 mt-1">Uji pemahaman & raih nilai ≥ 80.</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. HALAMAN TUJUAN PEMBELAJARAN -->
+        <section id="page-tujuan" class="page-section hidden fade-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-sm">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-6 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Kompetensi Dasar</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Tujuan Pembelajaran</h2>
+                    </div>
+                    <button onclick="navigateTo('beranda')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Beranda
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="flex gap-4 p-5 rounded-2xl bg-emerald-50 border border-emerald-100">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0">1</div>
+                        <div>
+                            <h3 class="font-bold text-slate-800">Sejarah Permainan Kasti</h3>
+                            <p class="text-sm text-slate-600 mt-1">Peserta didik mampu menjelaskan sejarah, perkembangan, tujuan, dan manfaat permainan kasti bagi kebugaran jasmani.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 p-5 rounded-2xl bg-blue-50 border border-blue-100">
+                        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white font-bold flex items-center justify-center shrink-0">2</div>
+                        <div>
+                            <h3 class="font-bold text-slate-800">Unsur-Unsur Permainan</h3>
+                            <p class="text-sm text-slate-600 mt-1">Peserta didik mampu mengidentifikasi unsur-unsur permainan kasti meliputi lapangan, peralatan, dan pembagian tugas pemain.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 p-5 rounded-2xl bg-teal-50 border border-teal-100">
+                        <div class="w-10 h-10 rounded-xl bg-teal-600 text-white font-bold flex items-center justify-center shrink-0">3</div>
+                        <div>
+                            <h3 class="font-bold text-slate-800">Teknik Dasar Kasti</h3>
+                            <p class="text-sm text-slate-600 mt-1">Peserta didik mampu memahami teknik dasar melempar, menangkap, memukul, berlari, dan menghindari lemparan bola.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 p-5 rounded-2xl bg-indigo-50 border border-indigo-100">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0">4</div>
+                        <div>
+                            <h3 class="font-bold text-slate-800">Peraturan Permainan</h3>
+                            <p class="text-sm text-slate-600 mt-1">Peserta didik mampu menjelaskan peraturan permainan kasti serta sistem perhitungan nilai secara tepat.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 p-5 rounded-2xl bg-amber-50 border border-amber-100 md:col-span-2">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500 text-white font-bold flex items-center justify-center shrink-0">5</div>
+                        <div>
+                            <h3 class="font-bold text-slate-800">Sikap Kerja Sama & Sportivitas</h3>
+                            <p class="text-sm text-slate-600 mt-1">Peserta didik mampu menunjukkan sikap kerja sama, sportivitas, disiplin, dan tanggung jawab selama mengikuti pembelajaran PJOK.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-end">
+                    <button onclick="navigateTo('materi')" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md flex items-center gap-2 transition">
+                        Lanjut ke Materi <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. HALAMAN MATERI PEMBELAJARAN -->
+        <section id="page-materi" class="page-section hidden fade-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Modul Interaktif</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Materi Permainan Kasti</h2>
+                    </div>
+                    <!-- Tab Materi -->
+                    <div class="flex bg-slate-100 p-1 rounded-2xl">
+                        <button id="tab-sejarah" onclick="switchMateriTab('sejarah')" class="px-4 py-2 rounded-xl text-sm font-bold transition bg-white text-emerald-700 shadow-sm">A. Sejarah Kasti</button>
+                        <button id="tab-unsur" onclick="switchMateriTab('unsur')" class="px-4 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900">B. Unsur & Teknik</button>
+                    </div>
+                </div>
+
+                <!-- Konten A: Sejarah -->
+                <div id="materi-sejarah" class="space-y-6 fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+                            <h3 class="font-bold text-lg text-emerald-900 mb-2 flex items-center gap-2">
+                                <i data-lucide="book-marked" class="w-5 h-5"></i> Pengertian Permainan Kasti
+                            </h3>
+                            <p class="text-sm text-slate-700 leading-relaxed">
+                                Kasti adalah permainan bola kecil beregu yang dimainkan oleh dua tim, yaitu <strong>regu pemukul</strong> dan <strong>regu penjaga</strong>. Permainan ini mengutamakan unsur kekompakan, ketangkasan, kegembiraan, dan strategi dalam memukul bola, berlari menuju tiang hinggap, serta mematikan lawan.
+                            </p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-blue-50/70 border border-blue-100">
+                            <h3 class="font-bold text-lg text-blue-900 mb-2 flex items-center gap-2">
+                                <i data-lucide="globe" class="w-5 h-5"></i> Sejarah & Perkembangan Dunia
+                            </h3>
+                            <p class="text-sm text-slate-700 leading-relaxed">
+                                Permainan serupa kasti telah dimainkan di Inggris sejak abad ke-18 (era Tudor) dengan sebutan <em>rounders</em>. Peraturan resminya pertama kali disusun pada tahun 1828 oleh William Clarke. Dari Eropa, permainan ini menyebar ke berbagai negara, termasuk Indonesia pada masa kolonial.
+                            </p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 lg:col-span-2">
+                            <h3 class="font-bold text-lg text-slate-800 mb-2 flex items-center gap-2">
+                                <i data-lucide="flag" class="w-5 h-5 text-red-500"></i> Perkembangan Kasti di Indonesia
+                            </h3>
+                            <p class="text-sm text-slate-700 leading-relaxed">
+                                Di Indonesia, kasti menjadi salah satu olahraga tradisional dan permainan rakyat yang sangat populer sejak zaman penjajahan Belanda hingga masa kemerdekaan. Permainan ini masuk dalam kurikulum PJOK sekolah karena tidak membutuhkan biaya mahal, mudah dimainkan di lapangan sekolah, serta melatih persatuan dan kerja sama tim.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="p-5 rounded-2xl border border-slate-200">
+                            <h4 class="font-bold text-slate-800 mb-3">Tujuan Permainan Kasti</h4>
+                            <ul class="space-y-2 text-sm text-slate-600">
+                                <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 mt-0.5 shrink-0"></i> Mengumpulkan poin sebanyak mungkin bagi regu pemukul.</li>
+                                <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 mt-0.5 shrink-0"></i> Mematikan lawan dan menangkap bola bagi regu penjaga.</li>
+                                <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 mt-0.5 shrink-0"></i> Menumbuhkan rasa kebersamaan dan sportivitas antarsiswa.</li>
+                            </ul>
+                        </div>
+                        <div class="p-5 rounded-2xl border border-slate-200">
+                            <h4 class="font-bold text-slate-800 mb-3">Manfaat bagi Kesehatan & Kebugaran</h4>
+                            <ul class="space-y-2 text-sm text-slate-600">
+                                <li class="flex items-start gap-2"><i data-lucide="heart-pulse" class="w-4 h-4 text-rose-500 mt-0.5 shrink-0"></i> Meningkatkan daya tahan jantung, paru-paru, dan stamina.</li>
+                                <li class="flex items-start gap-2"><i data-lucide="zap" class="w-4 h-4 text-amber-500 mt-0.5 shrink-0"></i> Melatih kelincahan, kecepatan lari, dan koordinasi mata-tangan.</li>
+                                <li class="flex items-start gap-2"><i data-lucide="smile" class="w-4 h-4 text-blue-500 mt-0.5 shrink-0"></i> Mengurangi stres belajar dan melatih kecerdasan sosial.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between pt-4 border-t border-slate-100">
+                        <button onclick="navigateTo('tujuan')" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm flex items-center gap-1.5">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i> Tujuan
+                        </button>
+                        <button onclick="switchMateriTab('unsur')" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm flex items-center gap-1.5">
+                            Lanjut: Unsur & Teknik <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Konten B: Unsur & Teknik Dasar -->
+                <div id="materi-unsur" class="hidden space-y-6 fade-in">
+                    <!-- Teknik Dasar Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold">Teknik 1</span>
+                            <h4 class="font-bold text-slate-800 mt-2">Melempar Bola</h4>
+                            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Terdiri dari lemparan <strong>melambung</strong> (jarak jauh), <strong>mendatar</strong> (mematikan lawan), dan <strong>menyusur tanah</strong> (bola pelambung).<br><span class="text-emerald-700 font-semibold">Contoh:</span> Penjaga melempar mendatar ke arah pelari menuju tiang hinggap.</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                            <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700 text-xs font-bold">Teknik 2</span>
+                            <h4 class="font-bold text-slate-800 mt-2">Menangkap Bola</h4>
+                            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Disesuaikan arah datang bola: melambung, mendatar, atau menyusur tanah. Tangan membentuk mangkuk dan ditarik mengikuti arah bola.<br><span class="text-blue-700 font-semibold">Contoh:</span> Penjaga menangkap bola lambung hasil pukulan agar langsung mendapat nilai 1.</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-700 text-xs font-bold">Teknik 3</span>
+                            <h4 class="font-bold text-slate-800 mt-2">Memukul Bola</h4>
+                            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Dilakukan dengan pukulan melambung, mendatar, atau merendah menggunakan kayu pemukul.<br><span class="text-amber-700 font-semibold">Contoh:</span> Pemukul mengayunkan tongkat dari bawah ke atas agar bola melambung jauh melewati penjaga.</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                            <span class="px-2.5 py-1 rounded-lg bg-teal-100 text-teal-700 text-xs font-bold">Teknik 4</span>
+                            <h4 class="font-bold text-slate-800 mt-2">Berlari ke Tiang Hinggap</h4>
+                            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Setelah memukul bola secara sah, pemukul segera berlari cepat menuju tiang hinggap I, II, dan kembali ke ruang bebas.</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                            <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">Teknik 5</span>
+                            <h4 class="font-bold text-slate-800 mt-2">Menghindari Lemparan</h4>
+                            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Pelari dapat berlari zig-zag, menunduk, atau melompat agar tubuh tidak terkena bola lemparan regu penjaga.</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                            <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold">Karakter</span>
+                            <h4 class="font-bold text-slate-800 mt-2">Sportivitas & Disiplin</h4>
+                            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Menghormati keputusan wasit, tidak curang, saling mendukung rekan tim, dan menjaga keselamatan bermain.</p>
+                        </div>
+                    </div>
+
+                    <!-- Denah Lapangan Interaktif SVG -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <h4 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                            <i data-lucide="layout" class="w-5 h-5 text-emerald-600"></i> Lapangan, Pemain & Peralatan Kasti
+                        </h4>
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                            <div class="lg:col-span-7">
+                                <svg viewBox="0 0 500 260" class="w-full h-auto bg-emerald-600 rounded-xl shadow-inner border-2 border-white">
+                                    <!-- Garis Lapangan -->
+                                    <rect x="20" y="20" width="460" height="220" fill="none" stroke="white" stroke-width="3"/>
+                                    <!-- Ruang Bebas -->
+                                    <rect x="20" y="20" width="75" height="220" fill="#059669"/>
+                                    <text x="57" y="130" text-anchor="middle" fill="white" font-size="11" font-weight="bold" transform="rotate(-90 57 130)">RUANG BEBAS</text>
+                                    <!-- Ruang Pemukul & Pelambung -->
+                                    <rect x="95" y="160" width="45" height="60" fill="#10b981" stroke="white" stroke-width="2"/>
+                                    <text x="117" y="195" text-anchor="middle" fill="white" font-size="9" font-weight="bold">Pemukul</text>
+                                    <rect x="140" y="160" width="40" height="40" fill="#3b82f6" stroke="white" stroke-width="2"/>
+                                    <text x="160" y="184" text-anchor="middle" fill="white" font-size="8" font-weight="bold">Pelambung</text>
+                                    <!-- Tiang Hinggap -->
+                                    <circle cx="380" cy="60" r="10" fill="#facc15" stroke="white" stroke-width="2"/>
+                                    <text x="380" y="42" text-anchor="middle" fill="white" font-size="10" font-weight="bold">Tiang Hinggap 1</text>
+                                    <circle cx="380" cy="200" r="10" fill="#facc15" stroke="white" stroke-width="2"/>
+                                    <text x="380" y="226" text-anchor="middle" fill="white" font-size="10" font-weight="bold">Tiang Hinggap 2</text>
+                                    <!-- Dimensi -->
+                                    <text x="250" y="14" text-anchor="middle" fill="white" font-size="11" font-weight="bold">Panjang: 60 – 70 meter</text>
+                                    <text x="492" y="130" text-anchor="middle" fill="white" font-size="11" font-weight="bold" transform="rotate(90 492 130)">Lebar: 30 m</text>
+                                </svg>
+                            </div>
+                            <div class="lg:col-span-5 space-y-3 text-xs sm:text-sm text-slate-700">
+                                <div class="bg-white p-3 rounded-xl border border-slate-200"><strong>Jumlah Pemain:</strong> 12 orang per regu (ditambah pemain cadangan).</div>
+                                <div class="bg-white p-3 rounded-xl border border-slate-200"><strong>Peralatan:</strong> Bola kasti (tenis), tongkat pemukul kayu (50–60 cm), 2 tiang hinggap + bendera, dan peluit wasit.</div>
+                                <div class="bg-white p-3 rounded-xl border border-slate-200"><strong>Waktu Bermain:</strong> 2 × 20–30 menit (istirahat 10–15 menit).</div>
+                                <div class="bg-white p-3 rounded-xl border border-slate-200">
+                                    <strong>Sistem Penilaian:</strong>
+                                    <ul class="list-disc list-inside mt-1 space-y-0.5 text-slate-600">
+                                        <li>Pukulan sendiri langsung kembali ke ruang bebas: <strong>Nilai 2</strong></li>
+                                        <li>Pukulan teman / berhenti di tiang hinggap dulu: <strong>Nilai 1</strong></li>
+                                        <li>Regu penjaga menangkap bola lambung: <strong>Nilai 1</strong></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between pt-4 border-t border-slate-100">
+                        <button onclick="switchMateriTab('sejarah')" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm flex items-center gap-1.5">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i> Sejarah Kasti
+                        </button>
+                        <button onclick="navigateTo('video')" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm flex items-center gap-1.5">
+                            Lanjut: Video Pembelajaran <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. HALAMAN VIDEO PEMBELAJARAN -->
+        <section id="page-video" class="page-section hidden fade-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-6 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Media Audio Visual</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Video Pembelajaran Kasti</h2>
+                    </div>
+                    <button onclick="navigateTo('kuis')" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm flex items-center gap-1.5">
+                        Mulai Kuis <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Video 1 -->
+                    <div class="bg-slate-50 rounded-2xl overflow-hidden border border-slate-200">
+                        <div class="aspect-video bg-slate-900">
+                            <iframe class="w-full h-full" src="https://www.youtube.com/embed?listType=search&list=sejarah+dan+peraturan+permainan+kasti+smp" title="Sejarah Permainan Kasti" allowfullscreen></iframe>
+                        </div>
+                        <div class="p-4">
+                            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">Video 1</span>
+                            <h3 class="font-bold text-slate-800 mt-1">Sejarah & Pengertian Permainan Kasti</h3>
+                            <p class="text-xs text-slate-500 mt-1">Penjelasan asal-usul, perkembangan di Indonesia, dan peraturan dasar kasti.</p>
+                        </div>
+                    </div>
+                    <!-- Video 2 -->
+                    <div class="bg-slate-50 rounded-2xl overflow-hidden border border-slate-200">
+                        <div class="aspect-video bg-slate-900">
+                            <iframe class="w-full h-full" src="https://www.youtube.com/embed?listType=search&list=teknik+melempar+dan+menangkap+bola+kasti+pjok" title="Teknik Melempar dan Menangkap" allowfullscreen></iframe>
+                        </div>
+                        <div class="p-4">
+                            <span class="text-[11px] font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md">Video 2</span>
+                            <h3 class="font-bold text-slate-800 mt-1">Teknik Melempar & Menangkap Bola</h3>
+                            <p class="text-xs text-slate-500 mt-1">Panduan gerakan melempar melambung, mendatar, menyusur tanah, dan menangkap bola.</p>
+                        </div>
+                    </div>
+                    <!-- Video 3 -->
+                    <div class="bg-slate-50 rounded-2xl overflow-hidden border border-slate-200">
+                        <div class="aspect-video bg-slate-900">
+                            <iframe class="w-full h-full" src="https://www.youtube.com/embed?listType=search&list=teknik+memukul+bola+kasti+pjok+smp" title="Teknik Memukul Bola Kasti" allowfullscreen></iframe>
+                        </div>
+                        <div class="p-4">
+                            <span class="text-[11px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md">Video 3</span>
+                            <h3 class="font-bold text-slate-800 mt-1">Teknik Memukul Bola Kasti</h3>
+                            <p class="text-xs text-slate-500 mt-1">Cara memegang kayu pemukul dan mengayunkan tongkat dengan tepat.</p>
+                        </div>
+                    </div>
+                    <!-- Video 4 -->
+                    <div class="bg-slate-50 rounded-2xl overflow-hidden border border-slate-200">
+                        <div class="aspect-video bg-slate-900">
+                            <iframe class="w-full h-full" src="https://www.youtube.com/embed?listType=search&list=praktik+permainan+kasti+smp" title="Praktik Permainan Kasti" allowfullscreen></iframe>
+                        </div>
+                        <div class="p-4">
+                            <span class="text-[11px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md">Video 4</span>
+                            <h3 class="font-bold text-slate-800 mt-1">Praktik Permainan Kasti di Sekolah</h3>
+                            <p class="text-xs text-slate-500 mt-1">Simulasi pertandingan kasti antarregu untuk memahami strategi bermain.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. HALAMAN KUIS INTERAKTIF (Identitas -> 20 Soal Acak -> Hasil & Sertifikat) -->
+        <section id="page-kuis" class="page-section hidden fade-in">
+
+            <!-- Step 1: Form Identitas Peserta Didik -->
+            <div id="quiz-identity" class="max-w-xl mx-auto bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <div class="text-center mb-6">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3">
+                        <i data-lucide="user-check" class="w-7 h-7"></i>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-slate-800">Identitas Peserta Didik</h2>
+                    <p class="text-sm text-slate-500 mt-1">Isi data dirimu dengan benar sebelum mengerjakan 20 soal kuis.</p>
+                </div>
+
+                <form onsubmit="startQuiz(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1.5">Nama Lengkap</label>
+                        <input type="text" id="studentName" required placeholder="Contoh: Budi Santoso" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1.5">Kelas</label>
+                            <select id="studentClass" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm bg-white">
+                                <option value="">Pilih Kelas</option>
+                                <option value="IX-A">IX-A</option>
+                                <option value="IX-B">IX-B</option>
+                                <option value="IX-C">IX-C</option>
+                                <option value="IX-D">IX-D</option>
+                                <option value="IX-E">IX-E</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1.5">Nomor Absen</label>
+                            <input type="number" id="studentAbsen" required min="1" max="50" placeholder="1 - 40" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm">
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 text-xs text-blue-800 space-y-1">
+                        <p class="font-bold">Ketentuan Evaluasi:</p>
+                        <p>• Terdiri dari <strong>10 soal Sejarah Kasti</strong> dan <strong>10 soal Unsur & Teknik Kasti</strong>.</p>
+                        <p>• Urutan soal diacak otomatis. Skor ≥ 80 berhak mendapat <strong>Sertifikat Digital</strong>.</p>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-blue-600 hover:from-emerald-700 hover:to-blue-700 text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                        MULAI MENGERJAKAN KUIS <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Step 2: Area Soal Kuis (1 Soal per Halaman) -->
+            <div id="quiz-area" class="hidden max-w-2xl mx-auto bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <!-- Header Progres -->
+                <div class="flex justify-between items-center mb-3 text-sm font-bold">
+                    <span id="questionCounter" class="text-emerald-700">Soal 1 dari 20</span>
+                    <span id="questionCategory" class="px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs">Sejarah</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-6">
+                    <div id="quizProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-blue-600 transition-all duration-300" style="width: 5%"></div>
+                </div>
+
+                <!-- Teks Soal -->
+                <h3 id="questionText" class="text-lg sm:text-xl font-bold text-slate-800 leading-snug mb-6">Memuat soal...</h3>
+
+                <!-- Pilihan Jawaban -->
+                <div id="optionsContainer" class="space-y-3 mb-6"></div>
+
+                <!-- Umpan Balik Instan -->
+                <div id="feedbackBox" class="hidden p-4 rounded-xl text-sm font-medium mb-6"></div>
+
+                <!-- Navigasi Soal -->
+                <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+                    <button id="prevBtn" onclick="prevQuestion()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm flex items-center gap-1.5 disabled:opacity-40">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Sebelumnya
+                    </button>
+                    <button id="nextBtn" onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center gap-1.5">
+                        Berikutnya <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Hasil Evaluasi & Sertifikat -->
+            <div id="quiz-result" class="hidden max-w-2xl mx-auto space-y-6">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm text-center">
+                    <span class="inline-block px-4 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold mb-3">Evaluasi Selesai</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Hasil Belajar Kasti</h2>
+                    <p id="resultStudentInfo" class="text-sm text-slate-500 mt-1 font-medium"></p>
+
+                    <div class="my-6 inline-flex flex-col items-center justify-center w-36 h-36 rounded-full bg-gradient-to-br from-emerald-50 to-blue-50 border-8 border-emerald-500 shadow-inner">
+                        <span class="text-xs font-bold text-slate-500 uppercase">Nilai Akhir</span>
+                        <span id="finalScore" class="text-5xl font-extrabold text-slate-900">0</span>
+                    </div>
+
+                    <div id="scoreCategoryBadge" class="text-lg font-extrabold text-emerald-700 mb-2"></div>
+                    <p id="motivationText" class="text-sm text-slate-600 max-w-md mx-auto mb-6"></p>
+
+                    <div class="grid grid-cols-2 gap-4 max-w-sm mx-auto mb-6">
+                        <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-100">
+                            <p class="text-xs text-slate-500 font-semibold">Benar</p>
+                            <p id="correctCount" class="text-2xl font-extrabold text-emerald-600">0</p>
+                        </div>
+                        <div class="bg-rose-50 p-3 rounded-2xl border border-rose-100">
+                            <p class="text-xs text-slate-500 font-semibold">Salah</p>
+                            <p id="wrongCount" class="text-2xl font-extrabold text-rose-600">0</p>
+                        </div>
+                    </div>
+
+                    <div id="syncStatus" class="text-xs font-medium text-blue-600 mb-6 no-print"></div>
+
+                    <div class="flex flex-wrap justify-center gap-3 no-print">
+                        <button onclick="window.print()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm flex items-center gap-2 shadow-sm">
+                            <i data-lucide="printer" class="w-4 h-4"></i> CETAK HASIL
+                        </button>
+                        <button onclick="exportReportTxt()" class="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-sm flex items-center gap-2 shadow-sm">
+                            <i data-lucide="file-text" class="w-4 h-4"></i> EKSPOR LAPORAN
+                        </button>
+                        <button onclick="resetQuiz()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm flex items-center gap-2">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Ulangi Kuis
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sertifikat Penghargaan (Muncul jika nilai >= 80) -->
+                <div id="certificateCard" class="hidden bg-gradient-to-br from-amber-50 via-white to-emerald-50 border-4 border-amber-400 rounded-3xl p-8 text-center shadow-lg">
+                    <div class="border-2 border-dashed border-amber-300 rounded-2xl p-6">
+                        <i data-lucide="award" class="w-12 h-12 text-amber-500 mx-auto mb-2"></i>
+                        <p class="text-xs font-bold tracking-widest uppercase text-amber-600">Sertifikat Apresiasi Digital</p>
+                        <h3 class="text-2xl font-extrabold text-slate-800 mt-1">Diberikan Kepada:</h3>
+                        <p id="certName" class="text-3xl font-extrabold text-emerald-700 my-3 underline decoration-amber-400"></p>
+                        <p class="text-sm text-slate-600">Atas keberhasilan menyelesaikan evaluasi <strong>PJOK Kelas IX – Permainan Bola Kecil (Kasti)</strong> dengan predikat sangat memuaskan.</p>
+                        <div class="mt-6 pt-4 border-t border-slate-200 flex justify-between items-center text-xs text-slate-600">
+                            <div class="text-left">
+                                <p>Nilai Akhir: <strong id="certScore" class="text-slate-900"></strong></p>
+                                <p id="certDate"></p>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-bold text-slate-800">WIRDA PURNAMA, S.Pd.</p>
+                                <p>Guru Mata Pelajaran PJOK</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. HALAMAN KHUSUS GURU (Dilindungi Kata Sandi) -->
+        <section id="page-guru" class="page-section hidden fade-in">
+            <!-- Form Login Guru -->
+            <div id="teacher-login" class="max-w-md mx-auto bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm text-center">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mb-4">
+                    <i data-lucide="shield-check" class="w-7 h-7"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-800">Portal Guru PJOK</h2>
+                <p class="text-sm text-slate-500 mt-1 mb-6">Masukkan kata sandi untuk melihat rekap nilai peserta didik.</p>
+                <form onsubmit="loginTeacher(event)" class="space-y-4">
+                    <input type="password" id="teacherPassword" placeholder="Kata sandi (default: guru123)" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm text-center">
+                    <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition">
+                        Masuk ke Dashboard Guru
+                    </button>
+                </form>
+            </div>
+
+            <!-- Dashboard Guru -->
+            <div id="teacher-dashboard" class="hidden space-y-6">
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-wrap justify-between items-center gap-4">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-800">Rekap Nilai Evaluasi Kasti</h2>
+                        <p class="text-sm text-slate-500">Guru: WIRDA PURNAMA, S.Pd. • Data lokal & Google Spreadsheet</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 no-print">
+                        <button onclick="downloadCSV()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl flex items-center gap-1.5">
+                            <i data-lucide="download" class="w-4 h-4"></i> Unduh Rekap (.CSV)
+                        </button>
+                        <button onclick="window.print()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl flex items-center gap-1.5">
+                            <i data-lucide="printer" class="w-4 h-4"></i> Cetak Laporan
+                        </button>
+                        <button onclick="logoutTeacher()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold rounded-xl">Keluar</button>
+                    </div>
+                </div>
+
+                <!-- Statistik Kelas -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200">
+                        <p class="text-xs font-bold text-slate-500 uppercase">Total Peserta</p>
+                        <p id="statTotal" class="text-3xl font-extrabold text-slate-800 mt-1">0</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200">
+                        <p class="text-xs font-bold text-slate-500 uppercase">Rata-Rata Kelas</p>
+                        <p id="statAvg" class="text-3xl font-extrabold text-blue-600 mt-1">0</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200">
+                        <p class="text-xs font-bold text-slate-500 uppercase">Nilai Tertinggi</p>
+                        <p id="statMax" class="text-3xl font-extrabold text-emerald-600 mt-1">0</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200">
+                        <p class="text-xs font-bold text-slate-500 uppercase">Nilai Terendah</p>
+                        <p id="statMin" class="text-3xl font-extrabold text-rose-600 mt-1">0</p>
+                    </div>
+                </div>
+
+                <!-- Tabel Data Nilai -->
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">Waktu</th>
+                                    <th class="px-4 py-3">Nama Peserta Didik</th>
+                                    <th class="px-4 py-3">Kelas</th>
+                                    <th class="px-4 py-3">Absen</th>
+                                    <th class="px-4 py-3">Benar/Salah</th>
+                                    <th class="px-4 py-3">Nilai</th>
+                                    <th class="px-4 py-3">Kategori</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teacherTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6 no-print">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs sm:text-sm text-slate-500">
+            <p class="font-bold text-slate-700">Media Pembelajaran Interaktif PJOK Kelas IX – Permainan Bola Kecil (Kasti)</p>
+            <p class="mt-1">Disusun oleh <strong>WIRDA PURNAMA, S.Pd.</strong> • © 2027 Digital Learning</p>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT UTAMA ==================== -->
+    <script>
+        // URL Google Apps Script Web App (Ganti dengan URL hasil Deploy Anda dari file Code.gs)
+        const GOOGLE_SCRIPT_URL = "";
+
+        // Bank Soal Kuis: 10 Soal Sejarah + 10 Soal Unsur & Teknik Kasti
+        const questionBank = [
+            // 10 Soal Sejarah Permainan Kasti
+            { category: "Sejarah Kasti", q: "Permainan bola kecil kasti dimainkan secara beregu oleh dua tim, yaitu...", options: ["Regu penyerang dan bertahan", "Regu pemukul dan regu penjaga", "Regu pelambung dan pelari", "Regu inti dan cadangan"], answer: 1 },
+            { category: "Sejarah Kasti", q: "Permainan serupa kasti yang berkembang di Inggris sejak abad ke-18 dikenal dengan nama...", options: ["Rounders", "Baseball", "Softball", "Cricket"], answer: 0 },
+            { category: "Sejarah Kasti", q: "Siapakah tokoh yang pertama kali menyusun peraturan resmi permainan kasti/rounders pada tahun 1828?", options: ["James Naismith", "William G. Morgan", "William Clarke", "Baron Pierre"], answer: 2 },
+            { category: "Sejarah Kasti", q: "Di Indonesia, permainan kasti sangat populer sebagai olahraga tradisional sejak masa...", options: ["Kerajaan Majapahit", "Kolonial Belanda hingga kemerdekaan", "Era reformasi", "Tahun 2000-an"], answer: 1 },
+            { category: "Sejarah Kasti", q: "Salah satu tujuan utama dari regu pemukul dalam permainan kasti adalah...", options: ["Menangkap bola lambung", "Mematikan lawan dengan bola", "Mengumpulkan poin sebanyak mungkin", "Menjaga tiang hinggap"], answer: 2 },
+            { category: "Sejarah Kasti", q: "Mengapa permainan kasti sangat cocok diajarkan di sekolah SMP di Indonesia?", options: ["Membutuhkan biaya sangat mahal", "Hanya bisa dimainkan di gedung tertutup", "Sederhana, murah, dan melatih kerja sama tim", "Tidak memerlukan lapangan"], answer: 2 },
+            { category: "Sejarah Kasti", q: "Berikut ini yang merupakan manfaat bermain kasti bagi kebugaran jasmani adalah...", options: ["Meningkatkan kecepatan, kelincahan, dan stamina", "Membuat otot menjadi kaku", "Mengurangi daya tahan jantung", "Menurunkan koordinasi gerak"], answer: 0 },
+            { category: "Sejarah Kasti", q: "Nilai karakter utama yang dilatih melalui permainan kasti di lapangan adalah...", options: ["Individualisme dan egois", "Kerja sama, sportivitas, dan disiplin", "Persaingan tidak sehat", "Sikap acuh tak acuh"], answer: 1 },
+            { category: "Sejarah Kasti", q: "Kasti dikelompokkan ke dalam cabang permainan...", options: ["Bola besar", "Bola kecil", "Atletik", "Akuatik"], answer: 1 },
+            { category: "Sejarah Kasti", q: "Selain menyehatkan tubuh, permainan kasti juga bermanfaat secara psikologis yaitu...", options: ["Menimbulkan stres berlebih", "Memberikan kegembiraan dan mengurangi kejenuhan", "Membuat siswa mudah marah", "Menghindari interaksi sosial"], answer: 1 },
+
+            // 10 Soal Unsur-Unsur & Teknik Permainan Kasti
+            { category: "Unsur & Teknik", q: "Berapakah jumlah pemain inti dalam satu regu permainan kasti?", options: ["6 orang", "9 orang", "11 orang", "12 orang"], answer: 3 },
+            { category: "Unsur & Teknik", q: "Berapakah ukuran panjang dan lebar lapangan permainan kasti yang ideal?", options: ["60–70 meter × 30 meter", "40 meter × 20 meter", "100 meter × 60 meter", "28 meter × 15 meter"], answer: 0 },
+            { category: "Unsur & Teknik", q: "Teknik lemparan yang digunakan untuk mematikan pelari lawan dengan kecepatan lurus dan cepat adalah lemparan...", options: ["Melambung", "Mendatar", "Menyusur tanah", "Dari bawah"], answer: 1 },
+            { category: "Unsur & Teknik", q: "Bola kasti yang dipukul melambung jauh ke atas paling tepat ditangkap menggunakan teknik...", options: ["Menangkap bola menyusur tanah", "Menangkap bola melambung", "Menangkap bola memantul", "Menghindari bola"], answer: 1 },
+            { category: "Unsur & Teknik", q: "Berapakah panjang ideal tongkat pemukul kayu dalam permainan kasti?", options: ["20–30 cm", "50–60 cm", "90–100 cm", "120 cm"], answer: 1 },
+            { category: "Unsur & Teknik", q: "Jika pemukul berhasil memukul bola sendiri dan langsung berlari kembali ke ruang bebas tanpa berhenti, maka nilainya adalah...", options: ["1", "2", "3", "4"], answer: 1 },
+            { category: "Unsur & Teknik", q: "Apabila regu penjaga berhasil menangkap bola lambung hasil pukulan lawan secara langsung, maka regu penjaga memperoleh nilai...", options: ["0", "1", "2", "3"], answer: 1 },
+            { category: "Unsur & Teknik", q: "Gerakan menghindari lemparan bola dari regu penjaga saat berlari menuju tiang hinggap dapat dilakukan dengan cara...", options: ["Berdiri diam", "Berlari zig-zag atau menunduk", "Memegang bola lawan", "Keluar dari lapangan"], answer: 1 },
+            { category: "Unsur & Teknik", q: "Lama waktu permainan kasti dalam satu pertandingan dibagi menjadi 2 babak dengan durasi masing-masing...", options: ["10–15 menit", "20–30 menit", "45 menit", "60 menit"], answer: 1 },
+            { category: "Unsur & Teknik", q: "Tempat berkumpulnya regu pemukul sebelum dan sesudah menyelesaikan giliran berlari disebut...", options: ["Ruang bebas", "Tiang hinggap", "Garis serang", "Ruang pelambung"], answer: 0 }
+        ];
+
+        // State Aplikasi
+        let currentQuiz = [];
+        let userAnswers = [];
+        let currentQuestionIndex = 0;
+        let currentStudent = { name: "", class: "", absen: "" };
+        let visitedPages = new Set(['beranda']);
+        let isMusicPlaying = false;
+        let musicLoop = null;
+
+        // Data Rekap Lokal (Fallback jika Google Script URL belum diisi)
+        let localRecords = JSON.parse(localStorage.getItem('kasti_records_v1') || '[]');
+
+        // Inisialisasi Halaman
+        window.onload = function () {
+            lucide.createIcons();
+            updateNavHighlight('beranda');
+        };
+
+        // Navigasi Antar Halaman
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById('page-' + pageId);
+            if (target) {
+                target.classList.remove('hidden');
+                visitedPages.add(pageId);
+                updateLearningProgress();
+                updateNavHighlight(pageId);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            lucide.createIcons();
+        }
+
+        function updateNavHighlight(activeId) {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.nav === activeId) {
+                    btn.classList.add('bg-emerald-100', 'text-emerald-700');
+                } else {
+                    btn.classList.remove('bg-emerald-100', 'text-emerald-700');
+                }
+            });
+        }
+
+        function updateLearningProgress() {
+            const totalPages = 5;
+            const pct = Math.min(100, Math.round((visitedPages.size / totalPages) * 100));
+            document.getElementById('learningProgressBar').style.width = pct + '%';
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        }
+
+        // Tab Materi (Sejarah vs Unsur)
+        function switchMateriTab(tab) {
+            const sejarahDiv = document.getElementById('materi-sejarah');
+            const unsurDiv = document.getElementById('materi-unsur');
+            const btnSejarah = document.getElementById('tab-sejarah');
+            const btnUnsur = document.getElementById('tab-unsur');
+
+            if (tab === 'sejarah') {
+                sejarahDiv.classList.remove('hidden');
+                unsurDiv.classList.add('hidden');
+                btnSejarah.className = "px-4 py-2 rounded-xl text-sm font-bold transition bg-white text-emerald-700 shadow-sm";
+                btnUnsur.className = "px-4 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900";
+            } else {
+                sejarahDiv.classList.add('hidden');
+                unsurDiv.classList.remove('hidden');
+                btnUnsur.className = "px-4 py-2 rounded-xl text-sm font-bold transition bg-white text-emerald-700 shadow-sm";
+                btnSejarah.className = "px-4 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900";
+            }
+            lucide.createIcons();
+        }
+
+        // Modal Kustom (Pengganti alert)
+        function showModal(title, message) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            const modal = document.getElementById('customModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('customModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Musik Latar menggunakan Tone.js
+        async function toggleMusic() {
+            try {
+                await Tone.start();
+                const icon = document.getElementById('musicIcon');
+                if (!isMusicPlaying) {
+                    const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -16;
+                    const chords = [
+                        ["C4", "E4", "G4"],
+                        ["F4", "A4", "C5"],
+                        ["G4", "B4", "D5"],
+                        ["A4", "C5", "E5"]
+                    ];
+                    let step = 0;
+                    musicLoop = new Tone.Loop(time => {
+                        synth.triggerAttackRelease(chords[step % chords.length], "2n", time);
+                        step++;
+                    }, "1m").start(0);
+                    Tone.Transport.bpm.value = 95;
+                    Tone.Transport.start();
+                    isMusicPlaying = true;
+                    icon.setAttribute('data-lucide', 'volume-2');
+                } else {
+                    Tone.Transport.stop();
+                    if (musicLoop) musicLoop.dispose();
+                    isMusicPlaying = false;
+                    icon.setAttribute('data-lucide', 'volume-x');
+                }
+                lucide.createIcons();
+            } catch (err) {
+                showModal("Audio", "Browser membatasi pemutaran audio otomatis. Silakan klik ulang tombol musik.");
+            }
+        }
+
+        // ==================== LOGIKA KUIS INTERAKTIF ====================
+        function shuffleArray(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function startQuiz(e) {
+            e.preventDefault();
+            currentStudent = {
+                name: document.getElementById('studentName').value.trim(),
+                class: document.getElementById('studentClass').value,
+                absen: document.getElementById('studentAbsen').value
+            };
+
+            currentQuiz = shuffleArray(questionBank);
+            userAnswers = new Array(currentQuiz.length).fill(null);
+            currentQuestionIndex = 0;
+
+            document.getElementById('quiz-identity').classList.add('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-area').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = currentQuiz[currentQuestionIndex];
+            const total = currentQuiz.length;
+            const labels = ['A', 'B', 'C', 'D'];
+
+            document.getElementById('questionCounter').textContent = `Soal ${currentQuestionIndex + 1} dari ${total}`;
+            document.getElementById('questionCategory').textContent = q.category;
+            document.getElementById('quizProgressBar').style.width = `${((currentQuestionIndex + 1) / total) * 100}%`;
+            document.getElementById('questionText').textContent = q.q;
+
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            const selected = userAnswers[currentQuestionIndex];
+            q.options.forEach((opt, idx) => {
+                let btnClass = "w-full text-left p-4 rounded-2xl border-2 transition flex items-center gap-3 text-sm sm:text-base font-medium ";
+                if (selected === null) {
+                    btnClass += "border-slate-200 hover:border-emerald-400 hover:bg-emerald-50 text-slate-700";
+                } else if (idx === q.answer) {
+                    btnClass += "border-emerald-500 bg-emerald-50 text-emerald-800";
+                } else if (idx === selected && idx !== q.answer) {
+                    btnClass += "border-rose-500 bg-rose-50 text-rose-800";
+                } else {
+                    btnClass += "border-slate-100 text-slate-400";
+                }
+
+                const btn = document.createElement('button');
+                btn.className = btnClass;
+                btn.disabled = selected !== null;
+                btn.onclick = () => selectAnswer(idx);
+                btn.innerHTML = `<span class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center font-bold text-xs shrink-0">${labels[idx]}</span><span>${opt}</span>`;
+                container.appendChild(btn);
+            });
+
+            // Umpan Balik
+            const fb = document.getElementById('feedbackBox');
+            if (selected !== null) {
+                fb.classList.remove('hidden');
+                if (selected === q.answer) {
+                    fb.className = "p-4 rounded-xl text-sm font-semibold mb-6 bg-emerald-100 text-emerald-800";
+                    fb.textContent = "Hebat! Jawaban kamu benar.";
+                } else {
+                    fb.className = "p-4 rounded-xl text-sm font-semibold mb-6 bg-rose-100 text-rose-800";
+                    fb.textContent = `Kurang tepat. Jawaban yang benar adalah: ${labels[q.answer]}. ${q.options[q.answer]}`;
+                }
+            } else {
+                fb.classList.add('hidden');
+            }
+
+            document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+            document.getElementById('nextBtn').innerHTML = currentQuestionIndex === total - 1
+                ? 'Selesai & Lihat Nilai <i data-lucide="check-circle" class="w-4 h-4"></i>'
+                : 'Berikutnya <i data-lucide="arrow-right" class="w-4 h-4"></i>';
+            lucide.createIcons();
+        }
+
+        function selectAnswer(idx) {
+            userAnswers[currentQuestionIndex] = idx;
+            renderQuestion();
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (userAnswers[currentQuestionIndex] === null) {
+                showModal("Belum Dijawab", "Silakan pilih salah satu jawaban (A, B, C, atau D) terlebih dahulu.");
+                return;
+            }
+            if (currentQuestionIndex < currentQuiz.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            let correct = 0;
+            currentQuiz.forEach((q, i) => {
+                if (userAnswers[i] === q.answer) correct++;
+            });
+            const wrong = currentQuiz.length - correct;
+            const score = Math.round((correct / currentQuiz.length) * 100);
+
+            let category = "";
+            let motivation = "";
+            if (score >= 90) {
+                category = "Sangat Baik";
+                motivation = "Luar biasa! Pemahamanmu tentang permainan kasti sangat mendalam. Pertahankan semangat belajarmu!";
+            } else if (score >= 80) {
+                category = "Baik";
+                motivation = "Bagus sekali! Kamu telah menguasai materi permainan kasti dengan baik.";
+            } else if (score >= 70) {
+                category = "Cukup";
+                motivation = "Cukup baik! Coba pelajari ulang beberapa materi agar nilaimu makin maksimal.";
+            } else {
+                category = "Perlu Bimbingan";
+                motivation = "Jangan menyerah! Baca kembali modul Sejarah dan Unsur Kasti lalu coba kerjakan ulang kuis.";
+            }
+
+            document.getElementById('quiz-area').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+
+            document.getElementById('resultStudentInfo').textContent = `${currentStudent.name} • Kelas ${currentStudent.class} • Absen ${currentStudent.absen}`;
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('correctCount').textContent = correct;
+            document.getElementById('wrongCount').textContent = wrong;
+            document.getElementById('scoreCategoryBadge').textContent = `Kategori: ${category}`;
+            document.getElementById('motivationText').textContent = motivation;
+
+            // Sertifikat jika nilai >= 80
+            const cert = document.getElementById('certificateCard');
+            if (score >= 80) {
+                cert.classList.remove('hidden');
+                document.getElementById('certName').textContent = currentStudent.name;
+                document.getElementById('certScore').textContent = `${score} (${category})`;
+                document.getElementById('certDate').textContent = `Tanggal: ${new Date().toLocaleDateString('id-ID')}`;
+            } else {
+                cert.classList.add('hidden');
+            }
+
+            // Simpan ke localStorage & kirim ke Google Spreadsheet jika URL tersedia
+            const record = {
+                timestamp: new Date().toLocaleString('id-ID'),
+                name: currentStudent.name,
+                className: currentStudent.class,
+                absen: currentStudent.absen,
+                correct: correct,
+                wrong: wrong,
+                score: score,
+                category: category
+            };
+            localRecords.push(record);
+            localStorage.setItem('kasti_records_v1', JSON.stringify(localRecords));
+            syncToGoogleSheet(record);
+            lucide.createIcons();
+        }
+
+        function syncToGoogleSheet(record) {
+            const statusEl = document.getElementById('syncStatus');
+            if (!GOOGLE_SCRIPT_URL) {
+                statusEl.textContent = "Data nilai tersimpan di perangkat lokal (Hubungkan URL Apps Script di kode untuk sinkronisasi otomatis ke Google Spreadsheet).";
+                return;
+            }
+            statusEl.textContent = "Menyimpan nilai ke Google Spreadsheet...";
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(record)
+            }).then(() => {
+                statusEl.textContent = "Berhasil tersimpan otomatis ke Google Spreadsheet!";
+            }).catch(() => {
+                statusEl.textContent = "Gagal terhubung ke Google Spreadsheet, namun nilai tersimpan lokal.";
+            });
+        }
+
+        function resetQuiz() {
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-identity').classList.remove('hidden');
+        }
+
+        function exportReportTxt() {
+            const latest = localRecords[localRecords.length - 1];
+            if (!latest) return;
+            const content = `LAPORAN HASIL EVALUASI PJOK KELAS IX\nMateri: Permainan Bola Kecil (Kasti)\nGuru: WIRDA PURNAMA, S.Pd.\n----------------------------------\nWaktu      : ${latest.timestamp}\nNama       : ${latest.name}\nKelas      : ${latest.className}\nNo. Absen  : ${latest.absen}\nBenar      : ${latest.correct}\nSalah      : ${latest.wrong}\nNilai Akhir: ${latest.score}\nKategori   : ${latest.category}\n`;
+            const blob = new Blob([content], { type: 'text/plain' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `Laporan_Kasti_${latest.name.replace(/\s+/g, '_')}.txt`;
+            a.click();
+        }
+
+        // ==================== HALAMAN GURU ====================
+        function loginTeacher(e) {
+            e.preventDefault();
+            const pw = document.getElementById('teacherPassword').value;
+            if (pw === 'guru123') {
+                document.getElementById('teacher-login').classList.add('hidden');
+                document.getElementById('teacher-dashboard').classList.remove('hidden');
+                renderTeacherTable();
+            } else {
+                showModal("Akses Ditolak", "Kata sandi salah! Gunakan kata sandi default: guru123");
+            }
+        }
+
+        function logoutTeacher() {
+            document.getElementById('teacher-dashboard').classList.add('hidden');
+            document.getElementById('teacher-login').classList.remove('hidden');
+            document.getElementById('teacherPassword').value = '';
+        }
+
+        function renderTeacherTable() {
+            const tbody = document.getElementById('teacherTableBody');
+            tbody.innerHTML = '';
+
+            if (localRecords.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Belum ada peserta didik yang mengerjakan kuis di perangkat ini.</td></tr>`;
+                document.getElementById('statTotal').textContent = '0';
+                document.getElementById('statAvg').textContent = '0';
+                document.getElementById('statMax').textContent = '0';
+                document.getElementById('statMin').textContent = '0';
+                return;
+            }
+
+            const scores = localRecords.map(r => r.score);
+            const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+            document.getElementById('statTotal').textContent = localRecords.length;
+            document.getElementById('statAvg').textContent = avg;
+            document.getElementById('statMax').textContent = Math.max(...scores);
+            document.getElementById('statMin').textContent = Math.min(...scores);
+
+            localRecords.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50";
+                tr.innerHTML = `
+                    <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${r.timestamp}</td>
+                    <td class="px-4 py-3 font-semibold text-slate-800">${r.name}</td>
+                    <td class="px-4 py-3">${r.className}</td>
+                    <td class="px-4 py-3">${r.absen}</td>
+                    <td class="px-4 py-3 text-xs"><span class="text-emerald-600 font-bold">${r.correct}</span> / <span class="text-rose-600 font-bold">${r.wrong}</span></td>
+                    <td class="px-4 py-3 font-extrabold text-blue-700">${r.score}</td>
+                    <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">${r.category}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function downloadCSV() {
+            if (localRecords.length === 0) {
+                showModal("Data Kosong", "Belum ada data nilai untuk diunduh.");
+                return;
+            }
+            let csv = "Waktu,Nama Peserta Didik,Kelas,Nomor Absen,Benar,Salah,Nilai Akhir,Kategori\n";
+            localRecords.forEach(r => {
+                csv += `"${r.timestamp}","${r.name}","${r.className}","${r.absen}",${r.correct},${r.wrong},${r.score},"${r.category}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = "Rekap_Nilai_Kasti_PJOK_Kelas9.csv";
+            a.click();
+        }
+    </script>
+</body>
+</html>
